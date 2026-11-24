@@ -14,6 +14,8 @@ volatile uint8_t is_processing = 0; // State variable to signal main loop and pr
 // Local variables
 static volatile uint16_t samples_double_buf[2*SAMPLES_PER_MELVEC]; // Double buffer for raw samples
 static volatile uint16_t *samples_buf[2] = {&samples_double_buf[0], &samples_double_buf[SAMPLES_PER_MELVEC]}; // These are simply pointers to the first and middle element of double buf
+static volatile uint16_t samples_double_buf[2*SAMPLES_PER_MELVEC]; // Double buffer for raw samples
+static volatile uint16_t *samples_buf[2] = {&samples_double_buf[0], &samples_double_buf[SAMPLES_PER_MELVEC]}; // These are simply pointers to the first and middle element of double buf
 static volatile uint8_t is_acq_running = 0; // State variable to prevent re-entering acquisition start or stop
 
 // External variables
@@ -94,7 +96,27 @@ void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *hadc)
 	process_samples_buf(0);
 }
 
+/*
+ * @brief Callback when one of the two buffers is ready for processing.
+ * @param [in] buf_cplt Buffer ready index (0 or 1).
+ */
+static void process_samples_buf(int buf_cplt)
+{
+	if (is_processing) { // check if the other buffer is still processing
+		DEBUG_PRINT("Error : Samples buffer full (timing constraint violation)\r\n");
+		Error_Handler();
+	}
+	samples_buf_to_process = samples_buf[buf_cplt];
+	is_processing = 1;
+}
+
+void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *hadc)
+{
+	process_samples_buf(0);
+}
+
 void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
 {
+	process_samples_buf(1);
 	process_samples_buf(1);
 }
