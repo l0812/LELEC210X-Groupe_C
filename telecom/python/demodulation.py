@@ -52,11 +52,16 @@ def demodulate(y, B, R, Fdev):
 
     # Normalized frequency deviation: Fdev expressed in units of the symbol rate
     f = Fdev / B
+    nb_syms = len(y) // R
+    bits_hat = np.zeros(nb_syms, dtype=np.uint8)
 
-    nb_syms = int(len(y)/R)
+    symbols = np.asarray(y[:nb_syms * R]).reshape(nb_syms, R)
+    phase = 2 * np.pi * f * np.arange(R) / R
+    positive_tone = np.exp(1j * phase)
 
-    bits_hat = np.zeros(nb_syms)
-
+    score_one = np.abs(np.sum(symbols * positive_tone.conj(), axis=1))
+    score_zero = np.abs(np.sum(symbols * positive_tone, axis=1))
+    bits_hat[:] = score_one > score_zero
     return bits_hat
 
 

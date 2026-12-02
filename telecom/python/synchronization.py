@@ -28,7 +28,6 @@ from .utils import logging, parse_common_params
 
 
 def cfo_estimation(y, B, R, Fdev, N):
-    #return 0
     """
     Estimate the carrier frequency offset (CFO) using the Moose algorithm.
 
@@ -45,7 +44,9 @@ def cfo_estimation(y, B, R, Fdev, N):
     cfo : estimated frequency offset in Hz
     """
 
-    return 0
+    block_samples = N * R
+    correlation = np.vdot(y[:block_samples], y[block_samples:2 * block_samples])
+    return B * np.angle(correlation) / (2 * np.pi * N)
 
 
 def sto_estimation(y, B, R, Fdev,sync_word):

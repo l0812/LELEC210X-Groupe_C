@@ -442,7 +442,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: '0.5'
+    value: '0.03891341929472188'
   states:
     bus_sink: false
     bus_source: false
