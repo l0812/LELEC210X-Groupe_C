@@ -60,14 +60,6 @@ void make_packet(void)
 	packet[5] = (packet_serial >> 16) & 0xFF;
 	packet[6] = (packet_serial >> 8) & 0xFF;
 	packet[7] = packet_serial & 0xFF;
-	packet[0] = 0;
-	packet[1] = SENSOR_ID;
-	packet[2] = PAYLOAD_LENGTH >> 8;
-	packet[3] = PAYLOAD_LENGTH & 0xFF;
-	packet[4] = (packet_serial >> 24) & 0xFF;
-	packet[5] = (packet_serial >> 16) & 0xFF;
-	packet[6] = (packet_serial >> 8) & 0xFF;
-	packet[7] = packet_serial & 0xFF;
 
 	//// 2- Payload ////
 	// BE encoding of each mel coef
@@ -90,18 +82,6 @@ void make_packet(void)
 	uint8_t *state = (uint8_t*) statew;
     size_t i;
 
-    for (i=0; i < msg_len/16; i++) {
-        for (int j=0; j<16; j++) {
-            state[j] ^= msg_in[16*i+j];
-        }
-        AES128_encrypt(state, AES_Key);
-    }
-    if (16*i != msg_len) {
-        for (int j=0; j<msg_len-16*i; j++) {
-            state[j] ^= msg_in[16*i+j];
-        }
-        AES128_encrypt(state, AES_Key);
-    }
     for (i=0; i < msg_len/16; i++) {
         for (int j=0; j<16; j++) {
             state[j] ^= msg_in[16*i+j];

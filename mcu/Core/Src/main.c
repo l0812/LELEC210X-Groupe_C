@@ -20,9 +20,7 @@
 #include "main.h"
 #include "adc.h"
 #include "dma.h"
-#include "dma.h"
 #include "spi.h"
-#include "tim.h"
 #include "tim.h"
 #include "gpio.h"
 
@@ -92,11 +90,6 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 		} else {
 			printf("Acquisition started\r\n");
 		}
-		if (acquisition_start()) {
-			printf("Acquisition not started, already running\r\n");
-		} else {
-			printf("Acquisition started\r\n");
-		}
 	}
 	else if (GPIO_Pin == RADIO_INT_Pin) { // S2LP radio, will be used in P2d
 		S2LP_IRQ_Handler();
@@ -145,10 +138,8 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_DMA_Init();
-  MX_DMA_Init();
   MX_SPI1_Init();
   MX_ADC1_Init();
-  MX_TIM3_Init();
   MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
 #if DEBUGP
